@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Market Performance Dashboard | Advanced Analytics</title>
+    <meta name="description" content="Advanced Stock Market Performance Dashboard with interactive 3D visualizations, company comparison, real-time analytics, and machine learning predictions.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Three.js for 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Plotly for advanced charts -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Particle Background -->
+    <canvas id="particleBg"></canvas>
+    
+    <!-- Navigation -->
+    <nav id="mainNav">
+        <div class="nav-brand">
+            <span class="nav-icon">📈</span>
+            <span class="nav-title">StockViz <span class="nav-pro">PRO</span></span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#dashboard" class="active">Dashboard</a></li>
+            <li><a href="#company-data">Companies</a></li>
+            <li><a href="#company-compare">Compare</a></li>
+            <li><a href="#price-analysis">Price</a></li>
+            <li><a href="#indicators">Indicators</a></li>
+            <li><a href="#threeDSection">3D View</a></li>
+            <li><a href="#correlation">Correlation</a></li>
+            <li><a href="#sentiment">Sentiment</a></li>
+        </ul>
+        <div class="nav-actions">
+            <button id="themeToggle" class="btn-icon" title="Toggle Theme">🌙</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="hero">
+        <div class="hero-content">
+            <div class="hero-badge">MULTI-COMPANY ANALYTICS ENGINE</div>
+            <h1 class="hero-title">
+                Stock Market
+                <span class="gradient-text">Performance</span>
+                Dashboard
+            </h1>
+            <p class="hero-subtitle">
+                Analyze 5 companies across 8 years with 3D visualizations, ML predictions, 
+                company comparison, yearly trends — powered by 10,000+ data points.
+            </p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="hero-stat-value" id="heroDataPoints">0</span>
+                    <span class="hero-stat-label">Data Points</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-value">5</span>
+                    <span class="hero-stat-label">Companies</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-value">8</span>
+                    <span class="hero-stat-label">Years</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-value" id="heroAccuracy">94.1%</span>
+                    <span class="hero-stat-label">ML Accuracy</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-value">3D</span>
+                    <span class="hero-stat-label">Visuals</span>
+                </div>
+            </div>
+            <a href="#dashboard" class="hero-cta">
+                <span>Explore Dashboard</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17l9.2-9.2M17 17V7.8H7.8"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main>
+        <!-- KPI Cards Section -->
+        <section id="dashboard" class="section">
+            <div class="section-header">
+                <h2 class="section-title"><span class="section-icon">📊</span> Market Overview</h2>
+                <p class="section-desc">Key performance indicators at a glance</p>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-card kpi-green">
+                    <div class="kpi-icon">💰</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Current Close Price</span>
+                        <span class="kpi-value" id="kpiCloseVal">—</span>
+                        <span class="kpi-change positive" id="kpiChange">+0.00%</span>
+                    </div>
+                    <div class="kpi-sparkline"><canvas id="sparkClose"></canvas></div>
+                </div>
+                <div class="kpi-card kpi-blue">
+                    <div class="kpi-icon">📊</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Avg Trading Volume</span>
+                        <span class="kpi-value" id="kpiVolVal">—</span>
+                        <span class="kpi-change" id="kpiVolChange">—</span>
+                    </div>
+                    <div class="kpi-sparkline"><canvas id="sparkVol"></canvas></div>
+                </div>
+                <div class="kpi-card kpi-purple">
+                    <div class="kpi-icon">⚡</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">RSI (14-Period)</span>
+                        <span class="kpi-value" id="kpiRSIVal">—</span>
+                        <span class="kpi-change" id="kpiRSIStatus">—</span>
+                    </div>
+                    <div class="kpi-gauge"><canvas id="gaugeRSI"></canvas></div>
+                </div>
+                <div class="kpi-card kpi-orange">
+                    <div class="kpi-icon">📈</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">MACD Signal</span>
+                        <span class="kpi-value" id="kpiMACDVal">—</span>
+                        <span class="kpi-change" id="kpiMACDStatus">—</span>
+                    </div>
+                    <div class="kpi-sparkline"><canvas id="sparkMACD"></canvas></div>
+                </div>
+                <div class="kpi-card kpi-red">
+                    <div class="kpi-icon">🧠</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Market Sentiment</span>
+                        <span class="kpi-value" id="kpiSentVal">—</span>
+                        <span class="kpi-change" id="kpiSentStatus">—</span>
+                    </div>
+                    <div class="kpi-sparkline"><canvas id="sparkSent"></canvas></div>
+                </div>
+                <div class="kpi-card kpi-teal">
+                    <div class="kpi-icon">🎯</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Buy Signal Rate</span>
+                        <span class="kpi-value" id="kpiTargetVal">—</span>
+                        <span class="kpi-change" id="kpiTargetStatus">—</span>
+                    </div>
+                    <div class="kpi-sparkline"><canvas id="sparkTarget"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== COMPANY DATA SECTION ===================== -->
+        <section id="company-data" class="section section-dark">
+            <div class="section-header">
+                <h2 class="section-title"><span class="section-icon">🏢</span> Company Data & Analysis</h2>
+                <p class="section-desc">Browse all companies — prices, volume, rates by year</p>
+            </div>
+            
+            <!-- Company Filter Buttons -->
+            <div class="filter-bar" id="companyFilterBar">
+                <span class="filter-label">Company:</span>
+                <button class="filter-btn active" data-company="All">All</button>
+                <button class="filter-btn" data-company="TechCorp">🔵 TechCorp</button>
+                <button class="filter-btn" data-company="FinanceX">🟢 FinanceX</button>
+                <button class="filter-btn" data-company="GreenEnergy">🟡 GreenEnergy</button>
+                <button class="filter-btn" data-company="HealthPlus">🟣 HealthPlus</button>
+                <button class="filter-btn" data-company="AutoDrive">🔷 AutoDrive</button>
+                <span class="filter-label" style="margin-left:16px;">Year:</span>
+                <div class="year-selector" id="yearSelector">
+                    <button class="year-btn active" data-year="All">All</button>
+                    <button class="year-btn" data-year="2018">2018</button>
+                    <button class="year-btn" data-year="2019">2019</button>
+                    <button class="year-btn" data-year="2020">2020</button>
+                    <button class="year-btn" data-year="2021">2021</button>
+                    <button class="year-btn" data-year="2022">2022</button>
+                    <button class="year-btn" data-year="2023">2023</button>
+                    <button class="year-btn" data-year="2024">2024</button>
+                    <button class="year-btn" data-year="2025">2025</button>
+                </div>
+            </div>
+
+            <!-- Company Summary Table -->
+            <div class="chart-card" style="margin-bottom:24px;">
+                <div class="chart-card-header">
+                    <h3>📋 Company Performance Summary</h3>
+                </div>
+                <div class="chart-body" style="min-height:auto;overflow-x:auto;">
+                    <div class="comparison-table-container">
+                        <table class="comparison-table" id="companySummaryTable">
+                            <thead><tr id="companyTableHead"></tr></thead>
+                            <tbody id="companyTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>📈 Company Close Prices (Line)</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="companyPriceChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>📊 Company Volume (Bar)</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="companyVolumeChart"></canvas></div>
+                </div>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>⚡ Company RSI by Year</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="companyRSIYearChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>📉 Company MACD by Year</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="companyMACDYearChart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== COMPANY COMPARISON SECTION ===================== -->
+        <section id="company-compare" class="section">
+            <div class="section-header">
+                <h2 class="section-title"><span class="section-icon">🔍</span> Company Comparison</h2>
+                <p class="section-desc">Side-by-side comparison of rate, value, growth across all companies</p>
+            </div>
+            <div class="chart-grid-full">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>📊 Avg Close Price per Company (Rate Comparison)</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="compareRateBar"></canvas></div>
+                </div>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>📈 Yearly Average Close — All Companies</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="compareYearlyLine"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>💹 Yearly Volume — All Companies</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="compareYearlyVolume"></canvas></div>
+                </div>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>🎯 Buy Signal Rate per Company</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="compareBuySignal"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>🌐 Company Value Radar Comparison</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="compareRadar"></canvas></div>
+                </div>
+            </div>
+            <div class="chart-grid-full">
+                <div class="chart-card chart-3d">
+                    <div class="chart-card-header">
+                        <h3>🌐 3D Company Comparison — Close × Volume × RSI</h3>
+                    </div>
+                    <div class="chart-body chart-body-tall" id="compare3DScatter"></div>
+                </div>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>📊 Sentiment Score by Company (Box Plot)</h3>
+                    </div>
+                    <div class="chart-body" id="compareSentimentBox"></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>📈 Growth Rate (Year-over-Year) per Company</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="compareGrowthRate"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Price Analysis Section -->
+        <section id="price-analysis" class="section section-dark">
+            <div class="section-header">
+                <h2 class="section-title"><span class="section-icon">💹</span> Price Analysis</h2>
+                <p class="section-desc">OHLC candlestick with Bollinger Bands overlay</p>
+            </div>
+            <div class="chart-grid-full">
+                <div class="chart-card chart-large">
+                    <div class="chart-card-header">
+                        <h3>OHLC Candlestick Chart with Bollinger Bands</h3>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-range="100">100</button>
+                            <button class="chart-btn" data-range="250">250</button>
+                            <button class="chart-btn" data-range="500">All</button>
+                        </div>
+                    </div>
+                    <div class="chart-body" id="candlestickChart"></div>
+                </div>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>Price Distribution (Histogram)</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="priceDistChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>Open vs Close Scatter (Buy/Sell Signals)</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="openCloseScatter"></canvas></div>
+                </div>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>Volume Profile</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="volumeBarChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>High-Low Range Area</h3>
+                    </div>
+                    <div class="chart-body" id="highLowRange"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Indicators -->
+        <section id="indicators" class="section">
+            <div class="section-header">
+                <h2 class="section-title"><span class="section-icon">⚡</span> Technical Indicators</h2>
+                <p class="section-desc">RSI, MACD, Bollinger Bands — deep technical analysis</p>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header"><h3>RSI Oscillator</h3></div>
+                    <div class="chart-body"><canvas id="rsiChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header"><h3>MACD Histogram</h3></div>
+                    <div class="chart-body"><canvas id="macdChart"></canvas></div>
+                </div>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header"><h3>Bollinger Bandwidth</h3></div>
+                    <div class="chart-body"><canvas id="bollingerChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header"><h3>RSI Distribution</h3></div>
+                    <div class="chart-body"><canvas id="rsiDistChart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3D Visualization Section -->
+        <section id="threeDSection" class="section section-dark">
+            <div class="section-header">
+                <h2 class="section-title"><span class="section-icon">🌐</span> 3D Market Visualization</h2>
+                <p class="section-desc">Immersive 3D terrain, scatter plots, and interactive globe</p>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card chart-3d">
+                    <div class="chart-card-header"><h3>3D Price-Volume-RSI Scatter</h3></div>
+                    <div class="chart-body" id="scatter3D"></div>
+                </div>
+                <div class="chart-card chart-3d">
+                    <div class="chart-card-header"><h3>3D Surface — Price Landscape</h3></div>
+                    <div class="chart-body" id="surface3D"></div>
+                </div>
+            </div>
+            <div class="chart-grid-full">
+                <div class="chart-card chart-3d">
+                    <div class="chart-card-header"><h3>3D Market Terrain — Interactive Globe</h3></div>
+                    <div class="chart-body chart-body-tall" id="threeJsContainer"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Correlation Section -->
+        <section id="correlation" class="section">
+            <div class="section-header">
+                <h2 class="section-title"><span class="section-icon">🔗</span> Correlation & Feature Analysis</h2>
+                <p class="section-desc">Heatmap, radar, and macroeconomic multi-variate analysis</p>
+            </div>
+            <div class="chart-grid-full">
+                <div class="chart-card">
+                    <div class="chart-card-header"><h3>Correlation Heatmap (All Features)</h3></div>
+                    <div class="chart-body chart-body-tall" id="correlationHeatmap"></div>
+                </div>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header"><h3>GDP Growth vs Inflation Rate</h3></div>
+                    <div class="chart-body"><canvas id="gdpInflationChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header"><h3>Feature Importance (Radar Chart)</h3></div>
+                    <div class="chart-body"><canvas id="radarChart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sentiment & Macro Section -->
+        <section id="sentiment" class="section section-dark">
+            <div class="section-header">
+                <h2 class="section-title"><span class="section-icon">🧠</span> Sentiment & Macro Analysis</h2>
+                <p class="section-desc">Market sentiment, buy signals, and macroeconomic indicators</p>
+            </div>
+            <div class="chart-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-header"><h3>Sentiment Score Timeline</h3></div>
+                    <div class="chart-body"><canvas id="sentimentTimeline"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header"><h3>Target Signal (Buy/Sell) Donut</h3></div>
+                    <div class="chart-body"><canvas id="targetDonut"></canvas></div>
+                </div>
+            </div>
+            <div class="chart-grid-full">
+                <div class="chart-card">
+                    <div class="chart-card-header"><h3>Macro Economic Indicators Panel</h3></div>
+                    <div class="chart-body" id="macroPanel"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="nav-icon">📈</span>
+                <span>StockViz PRO</span>
+            </div>
+            <p class="footer-text">Advanced Stock Market Performance Dashboard • Built with HTML, CSS, JS • Dataset: 10,000+ Data Points • 5 Companies • 8 Years</p>
+            <p class="footer-copy">&copy; 2026 StockViz PRO. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
